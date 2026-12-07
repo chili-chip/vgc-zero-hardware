@@ -102,6 +102,16 @@ jobs:
           fi
           scripts/export-jlcpcb.sh "$VERSION" production
 
+      # 3D model for the console page on chilichip.eu (chili-website #122)
+      - name: Export 3D model
+        run: kicad-cli pcb export glb --force --subst-models -o vgc-zero.glb "$PCB_FILE"
+
+      - name: Upload 3D model
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: model
+          path: vgc-zero.glb
+
       - name: Upload JLCPCB files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -138,6 +148,10 @@ jobs:
         with:
           name: jlcpcb
           path: artifacts/jlcpcb
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: model
+          path: artifacts/model
 
       # Package Gerbers as zip and tar.gz
       - name: Package Gerbers
@@ -155,5 +169,6 @@ jobs:
             artifacts/gerbers.zip
             artifacts/gerbers.tar.gz
             artifacts/jlcpcb/*
+            artifacts/model/vgc-zero.glb
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
