@@ -104,7 +104,11 @@ jobs:
 
       # 3D model for the console page on chilichip.eu (chili-website #122)
       - name: Export 3D model
-        run: kicad-cli pcb export glb --force --subst-models -o vgc-zero.glb "$PCB_FILE"
+        run: |
+          echo "KICAD10_3DMODEL_DIR=${KICAD10_3DMODEL_DIR:-unset}"
+          ls -d /usr/share/kicad/3dmodels/* 2>&1 | head -5 || true
+          find / -name 'RMC20452T*' -not -path '*/proc/*' 2>/dev/null | head -3 || true
+          kicad-cli pcb export glb --force --subst-models -o vgc-zero.glb "$PCB_FILE"
 
       - name: Upload 3D model
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
