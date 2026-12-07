@@ -84,7 +84,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        run: apt-get update && apt-get install -y --no-install-recommends zip
+        run: apt-get update && apt-get install -y --no-install-recommends zip curl ca-certificates
 
       - name: Export JLCPCB files
         # Values come in through env, not ${{ }} inside the script, so a tag name
@@ -104,11 +104,19 @@ jobs:
 
       # 3D model for the console page on chilichip.eu (chili-website #122)
       - name: Export 3D model
+        # The KiCad image has no 3D library. Fetch the one library model the
+        # board uses (R2, R3) from the matching KiCad release.
+        env:
+          KICAD10_3DMODEL_DIR: /tmp/kicad-3d
         run: |
-          echo "KICAD10_3DMODEL_DIR=${KICAD10_3DMODEL_DIR:-unset}"
-          ls -d /usr/share/kicad/3dmodels/* 2>&1 | head -5 || true
-          find / -name 'RMC20452T*' -not -path '*/proc/*' 2>/dev/null | head -3 || true
-          kicad-cli pcb export glb --force --subst-models -o vgc-zero.glb "$PCB_FILE"
+          mkdir -p "$KICAD10_3DMODEL_DIR/Resistor_SMD.3dshapes"
+          curl -fsSL -o "$KICAD10_3DMODEL_DIR/Resistor_SMD.3dshapes/R_1206_3216Metric.step" \
+            https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/10.0.7/Resistor_SMD.3dshapes/R_1206_3216Metric.step
+          kicad-cli pcb export glb --force --subst-models -o vgc-zero.glb "$PCB_FILE" 2>&1 | tee export.log
+          if grep -q "File not found" export.log; then
+            echo "::error::3D models missing from the export"
+            exit 1
+          fi
 
       - name: Upload 3D model
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
