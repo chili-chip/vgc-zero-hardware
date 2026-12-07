@@ -114,7 +114,7 @@ To build the files from a local checkout instead, run `scripts/export-jlcpcb.sh`
 | `.github/workflows/main.yml` | CI and release workflow |
 | `.github/workflows/docs.yml` | Builds the docs site and deploys it to Cloudflare Pages |
 
-CI runs ERC, DRC and the JLCPCB export on every push and pull request. Pushing a `v*` tag publishes a GitHub release with the schematic PDF, a PCB image, Gerbers and the JLCPCB files.
+CI runs ERC, DRC and the JLCPCB export on every push and pull request. Pushing a `v*` tag publishes a GitHub release with the schematic PDF, a PCB image, Gerbers, the JLCPCB files and `vgc-zero.glb` (the 3D model the console page on chilichip.eu is built from).
 
 ## Earlier revisions
 
