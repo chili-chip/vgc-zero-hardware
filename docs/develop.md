@@ -51,7 +51,7 @@ CI runs on every push and pull request:
 2. Run `scripts/render-images.sh` and commit the new images.
 3. Update these docs: specifications, pin map, parts list and the [revisions](revisions.md) page.
 4. Merge to `master`, then push a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-5. CI publishes a GitHub release with the schematic PDF, PCB image, Gerbers, JLCPCB zip and BOM.
+5. CI publishes a GitHub release with the schematic PDF, PCB image, Gerbers, JLCPCB zip, BOM and `vgc-zero.glb` (3D model for the chilichip.eu console page).
 
 !!! note "Docs show released boards only"
     The site describes the latest released board. Work that is not released goes on the [revisions](revisions.md#work-in-progress) page, marked as work in progress.
